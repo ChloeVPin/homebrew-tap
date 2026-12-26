@@ -1,0 +1,27 @@
+# Install and remove Bloodcast with Homebrew on a real Mac.
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: brew tap chloevpin/tap "$GITHUB_WORKSPACE"
+      - run: brew trust --cask chloevpin/tap/bloodcast
+      - run: brew style chloevpin/tap
+      - run: brew audit --cask --strict --online chloevpin/tap/bloodcast
+      - run: brew install --cask chloevpin/tap/bloodcast
+      - run: codesign --verify --strict /Applications/Bloodcast.app
+      - run: brew uninstall --cask chloevpin/tap/bloodcast
+      - run: test ! -e /Applications/Bloodcast.app
