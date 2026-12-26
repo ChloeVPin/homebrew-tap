@@ -25,3 +25,13 @@ jobs:
       - run: codesign --verify --strict /Applications/Bloodcast.app
       - run: brew uninstall --cask chloevpin/tap/bloodcast
       - run: test ! -e /Applications/Bloodcast.app
+
+  # The line from the README, as a new user runs it.
+  public:
+    if: github.event_name == 'push'
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - run: brew install --cask chloevpin/tap/bloodcast
+      - run: codesign --verify --strict /Applications/Bloodcast.app
+      - run: xattr -p com.apple.quarantine /Applications/Bloodcast.app
