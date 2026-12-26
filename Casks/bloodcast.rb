@@ -25,7 +25,8 @@ cask "bloodcast" do
   ]
 
   caveats <<~EOS
-    Bloodcast is not notarized by Apple, so macOS blocks it the first time.
-    Open it once, then choose Open Anyway in System Settings, Privacy & Security.
+    Bloodcast is not notarized by Apple, so macOS blocks each new version
+    until you allow it. Try to open it once, then choose Open Anyway in
+    System Settings, Privacy & Security.
   EOS
 end
