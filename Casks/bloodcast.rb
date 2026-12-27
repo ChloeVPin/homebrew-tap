@@ -1,6 +1,6 @@
 cask "bloodcast" do
-  version "0.1.1"
-  sha256 "55eb3e9451007b7f8a6240ef0e565f091cc7032df1a76808fa4e1fc79fdc9326"
+  version "0.1.2"
+  sha256 "52147924b1b74b25df7f82451df3757f569d2dd4d32a7c43cf5e8c5c271205c6"
 
   url "https://github.com/ChloeVPin/Bloodcast/releases/download/v#{version}/Bloodcast-#{version}.zip"
   name "Bloodcast"
@@ -13,7 +13,7 @@ cask "bloodcast" do
   end
 
   depends_on arch: :arm64
-  depends_on macos: :tahoe
+  depends_on macos: :sequoia
 
   app "Bloodcast.app"
 
@@ -21,6 +21,7 @@ cask "bloodcast" do
 
   zap trash: [
     "~/.bloodcast",
+    "~/Library/Caches/io.github.chloevpin.bloodcast",
     "~/Library/Preferences/io.github.chloevpin.bloodcast.plist",
   ]
 
