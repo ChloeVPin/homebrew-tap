@@ -23,9 +23,12 @@ jobs:
           persist-credentials: false
       - run: brew tap chloevpin/tap "$GITHUB_WORKSPACE"
       - run: brew trust --cask chloevpin/tap/bloodcast
-      - run: brew style chloevpin/tap
+      # These two read the same text on every Mac, and on Intel Homebrew would first build the tools for them.
+      - if: runner.arch == 'ARM64'
+        run: brew style chloevpin/tap
       # Signed in, because GitHub allows few questions from an address that many runners share.
-      - run: brew audit --cask --strict --online chloevpin/tap/bloodcast
+      - if: runner.arch == 'ARM64'
+        run: brew audit --cask --strict --online chloevpin/tap/bloodcast
         env:
           HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
       - run: brew install --cask chloevpin/tap/bloodcast
