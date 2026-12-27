@@ -1,6 +1,6 @@
 cask "bloodcast" do
-  version "0.1.2"
-  sha256 "52147924b1b74b25df7f82451df3757f569d2dd4d32a7c43cf5e8c5c271205c6"
+  version "0.1.3"
+  sha256 "4075cf606b930db74cc4dfcf7bf5c9d304516edaf4039d5369675324c5de506d"
 
   url "https://github.com/ChloeVPin/Bloodcast/releases/download/v#{version}/Bloodcast-#{version}.zip"
   name "Bloodcast"
@@ -12,7 +12,6 @@ cask "bloodcast" do
     strategy :github_latest
   end
 
-  depends_on arch: :arm64
   depends_on macos: :sequoia
 
   app "Bloodcast.app"
