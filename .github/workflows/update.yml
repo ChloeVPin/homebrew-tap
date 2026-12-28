@@ -1,0 +1,45 @@
+# Follow the latest Bloodcast release. Only a zip that Bloodcast's own release workflow built on main gets in.
+name: Update
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency: update
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Update the cask
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cask=Casks/bloodcast.rb
+          old=$(sed -n 's/^  version "\(.*\)"$/\1/p' "$cask")
+          tag=$(gh api repos/ChloeVPin/Bloodcast/releases/latest --jq .tag_name)
+          new=${tag#v}
+          [[ $new =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Unexpected tag: $tag"; exit 1; }
+          [ "$new" != "$old" ] || { echo "Already at $old"; exit 0; }
+          zip=$RUNNER_TEMP/Bloodcast-$new.zip
+          curl --fail --silent --show-error --location --retry 3 --output "$zip" \
+            "https://github.com/ChloeVPin/Bloodcast/releases/download/$tag/Bloodcast-$new.zip"
+          gh attestation verify "$zip" --repo ChloeVPin/Bloodcast --source-ref refs/heads/main \
+            --signer-workflow ChloeVPin/Bloodcast/.github/workflows/release.yml
+          sha=$(sha256sum "$zip" | cut -d ' ' -f 1)
+          sed -i -e "s/^  version \".*\"$/  version \"$new\"/" -e "s/^  sha256 \".*\"$/  sha256 \"$sha\"/" "$cask"
+          git config user.name ChloeVPin
+          git config user.email 227690662+ChloeVPin@users.noreply.github.com
+          git commit -m "Bloodcast $new" "$cask"
+          git push
+          # A push made with this token starts no other workflow, so ask for the check.
+          gh workflow run check.yml --ref main
