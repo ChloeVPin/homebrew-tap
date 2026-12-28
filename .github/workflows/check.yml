@@ -4,6 +4,7 @@ name: Check
 on:
   push:
     branches: [main]
+    paths-ignore: ['.github/workflows/update.yml']
   pull_request:
   # After Update, whose push starts nothing by itself.
   workflow_dispatch:
