@@ -1,4 +1,4 @@
-# Follow the latest Bloodcast release. Only a zip that Bloodcast's own release workflow built on main gets in.
+# Follow the latest Bloodcast release. Only what Bloodcast's own release workflow built on main gets in.
 name: Update
 
 on:
@@ -30,13 +30,20 @@ jobs:
           new=${tag#v}
           [[ $new =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Unexpected tag: $tag"; exit 1; }
           [ "$new" != "$old" ] || { echo "Already at $old"; exit 0; }
-          zip=$RUNNER_TEMP/Bloodcast-$new.zip
-          curl --fail --silent --show-error --location --retry 3 --output "$zip" \
-            "https://github.com/ChloeVPin/Bloodcast/releases/download/$tag/Bloodcast-$new.zip"
-          gh attestation verify "$zip" --repo ChloeVPin/Bloodcast --source-ref refs/heads/main \
-            --signer-workflow ChloeVPin/Bloodcast/.github/workflows/release.yml
-          sha=$(sha256sum "$zip" | cut -d ' ' -f 1)
-          sed -i -e "s/^  version \".*\"$/  version \"$new\"/" -e "s/^  sha256 \".*\"$/  sha256 \"$sha\"/" "$cask"
+          # Each step only after the one before: a shell within $( ) does not stop by itself.
+          sum() {
+            zip=$RUNNER_TEMP/Bloodcast-$new-$1.zip
+            curl --fail --silent --show-error --location --retry 3 --output "$zip" \
+              "https://github.com/ChloeVPin/Bloodcast/releases/download/$tag/Bloodcast-$new-$1.zip" &&
+            gh attestation verify "$zip" --repo ChloeVPin/Bloodcast --source-ref refs/heads/main \
+              --signer-workflow ChloeVPin/Bloodcast/.github/workflows/release.yml >&2 &&
+            sha256sum "$zip" | cut -d ' ' -f 1
+          }
+          arm=$(sum apple-silicon)
+          intel=$(sum intel)
+          sed -i -e "s/^  version \".*\"$/  version \"$new\"/" -e "s/^  sha256 arm:   \".*\",$/  sha256 arm:   \"$arm\",/" \
+            -e "s/^         intel: \".*\"$/         intel: \"$intel\"/" "$cask"
+          grep -q "$arm" "$cask" && grep -q "$intel" "$cask"
           git config user.name ChloeVPin
           git config user.email 227690662+ChloeVPin@users.noreply.github.com
           git commit -m "Bloodcast $new" "$cask"

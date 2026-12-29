@@ -1,8 +1,11 @@
 cask "bloodcast" do
-  version "0.1.3"
-  sha256 "4075cf606b930db74cc4dfcf7bf5c9d304516edaf4039d5369675324c5de506d"
+  arch arm: "apple-silicon", intel: "intel"
 
-  url "https://github.com/ChloeVPin/Bloodcast/releases/download/v#{version}/Bloodcast-#{version}.zip"
+  version "0.1.4"
+  sha256 arm:   "52ddbebc5030001cd16d3ef140d08615d577efb3d2fb02323d1d87ea9cebb82b",
+         intel: "6533126a06c28a87b174e58456dfcb6a9095a5c5210c61f3a0a196b017112771"
+
+  url "https://github.com/ChloeVPin/Bloodcast/releases/download/v#{version}/Bloodcast-#{version}-#{arch}.zip"
   name "Bloodcast"
   desc "Launcher with a calculator, clipboard history and snippets"
   homepage "https://github.com/ChloeVPin/Bloodcast"
