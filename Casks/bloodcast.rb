@@ -1,9 +1,9 @@
 cask "bloodcast" do
   arch arm: "apple-silicon", intel: "intel"
 
-  version "0.1.4"
-  sha256 arm:   "52ddbebc5030001cd16d3ef140d08615d577efb3d2fb02323d1d87ea9cebb82b",
-         intel: "6533126a06c28a87b174e58456dfcb6a9095a5c5210c61f3a0a196b017112771"
+  version "0.1.5"
+  sha256 arm:   "8bacfce2dc411740986c466e0db3be9b5d15d1507df5e19c557d94465fbc2cc7",
+         intel: "27b793d79e619b5c3708ecc765a5789c4b47e2883931d4df8167543c88fdacda"
 
   url "https://github.com/ChloeVPin/Bloodcast/releases/download/v#{version}/Bloodcast-#{version}-#{arch}.zip"
   name "Bloodcast"
